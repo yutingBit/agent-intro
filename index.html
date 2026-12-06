@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent 入門：給朋友的互動導覽</title><style>:root{--bg:#FFF7EC;--card:#fff;--ink:#2B2A33;--mute:#6B6874;--line:#F0E1CC;
+--chat:#4F6FD0;--chat-s:#E9EFFC;--ag:#E8603C;--ag-s:#FFE9DF;--ag-d:#B9421F;--ok:#2E9E6B;--ok-s:#E3F5EC;--warn:#C98A00;--warn-s:#FFF1CC;--bad:#D6423F;--bad-s:#FDE6E4;
+--r:16px;--sh:0 6px 22px rgba(120,80,30,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em;flex:none}
+header{flex:none;padding:8px 14px 0;background:linear-gradient(#FFEFD9,#FFF7EC)}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--ag);color:#fff;font-style:normal}
+.by{font-size:12px;color:#a59a8a;letter-spacing:.04em}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:6px auto 0;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid transparent;background:transparent;padding:5px 12px;border-radius:999px;font-weight:600;font-size:14.5px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#EBDCC6;color:#fff;font-size:12px}
+.tab.on{background:#fff;border-color:var(--ag);color:var(--ag-d);box-shadow:0 2px 8px rgba(232,96,60,.15)}
+.tab.on b{background:var(--ag)}
+.tab.past b{background:var(--ok)}
+.gbar{height:4px;background:#F1E4D1;flex:none}.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ag),#F4A261);transition:width .45s}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;display:flex}
+.stage{max-width:1100px;width:100%;margin:auto;padding:14px 16px 22px}
+.step{display:none}
+.step.on{display:block;animation:in .42s cubic-bezier(.2,.8,.2,1) both}
+.back .step.on{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.rv{animation:rv .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms + 80ms)}
+@keyframes rv{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kick{font-size:13px;font-weight:700;color:var(--ag-d);letter-spacing:.06em;margin-bottom:2px}
+h2{font-size:clamp(22px,4.4vw,32px);line-height:1.3;margin:0 0 12px;font-weight:800}
+h2 em{font-style:normal;color:var(--ag-d);background:linear-gradient(transparent 62%,#FFD9C8 62%)}
+h2 em.c{color:var(--chat);background:linear-gradient(transparent 62%,#D5E0FA 62%)}
+p{margin:0 0 8px}
+.lead{font-size:17px;color:var(--mute)}
+.take{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:var(--ag-s);border-left:5px solid var(--ag);border-radius:12px;padding:10px 14px;font-weight:600}
+.take b{flex:none;background:var(--ag);color:#fff;border-radius:8px;padding:0 9px;font-size:13px;line-height:24px;margin-top:2px}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;border:1px solid var(--line)}
+.panel h3{margin:0 0 6px;font-size:16px}
+.cols{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:780px){.cols.c2{grid-template-columns:1fr 1fr}.cols.c3{grid-template-columns:repeat(3,1fr)}.cols.w21{grid-template-columns:1.25fr 1fr}.cols.w12{grid-template-columns:1fr 1.25fr}}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:#fff;box-shadow:0 1px 0 var(--line),0 0 0 1.5px var(--line) inset;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--ag);color:#fff;box-shadow:0 4px 12px rgba(232,96,60,.35)}
+.btn.p:disabled{background:#d9c9b8;box-shadow:none;cursor:default}
+.btn.sm{padding:5px 11px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px;font-size:14.5px;font-weight:600}
+.chip.on{background:var(--ag);border-color:var(--ag);color:#fff}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:700;line-height:20px}
+.tag.ex{background:var(--warn-s);color:var(--warn)}
+.tag.c{background:var(--chat-s);color:var(--chat)}.tag.a{background:var(--ag-s);color:var(--ag-d)}.tag.g{background:var(--ok-s);color:var(--ok)}.tag.r{background:var(--bad-s);color:var(--bad)}
+.mut{color:var(--mute);font-size:14px}
+/* glossary */
+.gl{border:0;background:none;padding:0;font-weight:700;color:var(--ag-d);border-bottom:2px dotted var(--ag);cursor:help}
+#pop{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 24px));background:#2B2A33;color:#fff;border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+#pop b{color:#FFC9B2;display:block;margin-bottom:2px}
+/* footer nav */
+footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.nav{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.nav .btn{min-width:84px}
+.dots{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#E7D6BE;border:0;padding:0;transition:all .25s}
+.dot.on{width:26px;border-radius:6px;background:var(--ag)}
+.dot.seen{background:#F4B79F}
+.hint{display:none;text-align:center;font-size:12px;color:#b7ab9b;margin-top:2px}
+@media(min-width:780px){.hint{display:block}}
+/* flows */
+.flow{display:flex;align-items:stretch;gap:6px;flex-direction:column}
+@media(min-width:780px){.flow{flex-direction:row}}
+.fbox{flex:1;border-radius:14px;padding:12px;background:#fff;border:2px solid var(--line);text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-width:0}
+.fbox.chat{border-color:#C9D6F6;background:var(--chat-s)}
+.fbox.ag{border-color:#F7B9A2;background:var(--ag-s)}
+.farr{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mute);padding:2px 6px;position:relative;min-width:84px}
+.farr .ln{height:22px;width:3px;background:repeating-linear-gradient(#bbb 0 5px,transparent 5px 9px);position:relative;margin:3px 0;overflow:visible}
+.farr .ln::after{content:"";position:absolute;left:-3px;width:9px;height:9px;border-radius:50%;background:var(--chat);animation:mvd 1.4s linear infinite}
+@keyframes mvd{from{top:-4px;opacity:0}20%{opacity:1}to{top:100%;opacity:0}}
+@media(min-width:780px){.farr .ln{width:100%;min-width:60px;height:3px;background:repeating-linear-gradient(90deg,#bbb 0 5px,transparent 5px 9px)}.farr .ln::after{top:-3px;left:0;animation-name:mvr}@keyframes mvr{from{left:0;opacity:0}20%{opacity:1}to{left:100%;opacity:0}}}
+.farr.ag .ln::after{background:var(--ag)}
+.files{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fi{display:inline-flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute);gap:0;width:62px}
+.fi svg.ic{width:30px;height:30px}
+.avatar{width:48px;height:48px;border-radius:14px;background:var(--ag);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(232,96,60,.4)}
+.avatar svg.ic{width:28px;height:28px}
+.me{display:inline-flex;align-items:center;gap:6px;background:var(--warn-s);color:var(--warn);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.bounce{animation:bn 1s ease-in-out infinite}
+@keyframes bn{50%{transform:translateY(-5px)}}
+.minichat{width:100%;max-width:230px;display:flex;flex-direction:column;gap:5px;font-size:13px;text-align:left}
+.minichat div{padding:4px 9px;border-radius:10px;max-width:90%}
+.minichat .u{align-self:flex-end;background:var(--chat);color:#fff}
+.minichat .b{align-self:flex-start;background:#fff;border:1px solid #C9D6F6}
+.foldbox{border:2.5px dashed var(--ag);background:#FFF4EE;border-radius:18px;padding:12px;position:relative;flex:2;display:flex;flex-direction:column;gap:8px;align-items:center}
+.foldbox .lab{position:absolute;top:-13px;left:14px;background:var(--ag);color:#fff;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;line-height:24px}
+.tool{background:#fff;border:1.5px solid #F7B9A2;border-radius:999px;font-size:13px;padding:1px 10px;font-weight:600;color:var(--ag-d)}
+/* race */
+.lane{border-radius:14px;padding:10px 12px;background:#fff;border:2px solid var(--line)}
+.lane.chat{border-color:#C9D6F6}.lane.ag{border-color:#F7B9A2}
+.lane .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.track{height:14px;border-radius:7px;background:#F3EADC;overflow:hidden;margin:6px 0}
+.track i{display:block;height:100%;width:0;border-radius:7px;transition:width .15s linear}
+.lane.chat .track i{background:var(--chat)}.lane.ag .track i{background:var(--ag)}
+.cnt{font-size:14px;color:var(--mute);white-space:nowrap}.cnt b{font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.lane .lg{font-size:13.5px;min-height:22px;color:var(--mute)}
+.race{display:grid;gap:10px}
+.done{display:none;font-weight:700;color:var(--ok)}
+.lane.fin .done{display:inline}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:780px){.loop{grid-template-columns:repeat(4,1fr)}}
+.lp{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;text-align:center;font-weight:700;position:relative;transition:all .25s}
+.lp small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.lp svg.ic{width:28px;height:28px;display:block;margin:0 auto 2px;color:var(--ag)}
+.lp.on{border-color:var(--ag);background:var(--ag-s);transform:translateY(-3px);box-shadow:0 8px 18px rgba(232,96,60,.2)}
+.lpd{margin-top:10px;min-height:76px}
+.askrow{text-align:center;margin-top:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:780px){.doors{grid-template-columns:repeat(5,1fr)}}
+.door{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;text-align:center;font-weight:700;font-size:14.5px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .25s}
+.door svg.ic{width:34px;height:34px;color:#b5aa9a}
+.door .st{font-size:12.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:3px}
+.door.on{border-color:var(--ag);background:var(--ag-s);transform:translateY(-3px)}
+.door.on svg.ic{color:var(--ag)}.door.on .st{color:var(--ag-d)}
+/* folder mock */
+.win{background:#fff;border-radius:14px;border:1px solid #E7D6BE;overflow:hidden;box-shadow:var(--sh)}
+.win .wt{background:#F6EBDB;padding:6px 12px;font-size:13.5px;font-weight:700;display:flex;gap:6px;align-items:center}
+.win .wt .d{width:10px;height:10px;border-radius:50%;background:#E6B8A2}
+.flist{list-style:none;margin:0;padding:6px 8px;font-size:14px;min-height:150px}
+.flist li{display:flex;gap:8px;align-items:center;padding:3px 6px;border-radius:8px;transition:background .6s}
+.flist li.new{background:var(--ok-s)}.flist li.rn{background:var(--chat-s)}.flist li.flag{background:var(--warn-s)}
+.flist li span.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist li svg.ic{color:#9b8f80}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .kn{width:52px;height:30px;border-radius:15px;background:#D5C8B6;position:relative;transition:background .25s;flex:none}
+.sw .kn::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sw input:checked+.kn{background:var(--ag)}.sw input:checked+.kn::after{transform:translateX(22px)}
+.sw input:focus-visible+.kn{outline:3px solid #F7B9A2}
+.log{background:#2B2A33;color:#EDE6DA;border-radius:14px;padding:10px 12px;font-size:14px;min-height:150px;font-family:"Noto Sans Mono CJK TC","Noto Sans TC",monospace}
+.log div{padding:2px 0;animation:rv .4s both}
+.log .k{display:inline-block;border-radius:5px;padding:0 6px;margin-right:6px;font-size:12px;font-weight:700;color:#2B2A33}
+.k.p{background:#BFD0FF}.k.a{background:#FFB899}.k.c{background:#9FE3C1}.k.r{background:#FFE08A}.k.q{background:#FF8F8F}
+.log .dim{color:#a39b8e}
+.mbar{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:2px 0}
+.mbar i{display:block;height:9px;border-radius:5px;background:var(--ag);transition:width .8s}
+/* safety */
+.rule{display:flex;gap:12px;align-items:center;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;width:100%;transition:all .25s}
+.rule .n{flex:none;width:38px;height:38px;border-radius:12px;background:#F1E4D1;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--mute);transition:all .25s}
+.rule.ok{border-color:var(--ok);background:var(--ok-s)}.rule.ok .n{background:var(--ok);color:#fff}
+.rule b{display:block}.rule span{color:var(--mute);font-size:14.5px}
+.shield{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-weight:700;color:#b5aa9a;transition:color .4s}
+.shield svg.ic{width:30px;height:30px}.shield.on{color:var(--ok)}
+.ask{background:#fff;border:2px solid var(--ag);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.ask .q{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.ask .res{margin-top:10px;min-height:48px;font-weight:600}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+table.t th{background:#F6EBDB;text-align:left;padding:5px 8px;font-size:13px}
+table.t td{padding:5px 8px;border-top:1px solid var(--line)}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.fl{cursor:pointer;background:var(--warn-s)}
+table.t tr.fl.sel{background:#FFE08A}
+table.t tr.hl{background:var(--ag-s);font-weight:700}
+.note{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.memo{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px;box-shadow:var(--sh);position:relative;font-size:15px}
+.memo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--ag);border-radius:6px 0 0 6px}
+.range{width:100%;accent-color:var(--ag);height:30px}
+.big{font-size:30px;font-weight:800;line-height:1.1}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+svg.sc{width:100%;height:auto;display:block;border-radius:14px;background:linear-gradient(#DDF0FF,#F4FAFF 70%)}
+.film{display:flex;gap:4px;margin-top:8px}
+.film div{flex:1;height:56px;border-radius:6px;background:#F6EBDB;border:2px solid transparent;position:relative;overflow:hidden;font-size:10.5px;color:var(--mute);text-align:center}
+.film div i{position:absolute;left:50%;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--ag);bottom:3px}
+.film div.cur{border-color:var(--ag)}
+.film div span{position:absolute;top:0;left:0;right:0}
+.quiz .card{background:#fff;border-radius:18px;padding:18px;box-shadow:var(--sh);text-align:center;font-size:19px;font-weight:700;min-height:90px;display:grid;place-items:center;border:2px solid var(--line)}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qbtns .btn{padding:12px 6px}
+.qbtns .btn.c{color:var(--chat)}.qbtns .btn.a{color:var(--ag-d)}
+.fb{margin-top:10px;min-height:52px;font-weight:600}
+.pbar{display:flex;gap:5px;justify-content:center;margin-bottom:8px}
+.pbar i{width:28px;height:7px;border-radius:4px;background:#E7D6BE}.pbar i.ok{background:var(--ok)}.pbar i.no{background:#F0A39F}.pbar i.cur{background:var(--ag)}
+label.f{display:block;font-weight:700;font-size:14px;margin:8px 0 3px}
+input[type=text],textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:60px}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:3px 0}
+.ck input{accent-color:var(--ag);width:18px;height:18px;margin-top:3px}
+pre.out{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14.5px;background:#2B2A33;color:#F4EDE2;border-radius:14px;padding:12px 14px;margin:0;line-height:1.65}
+.act{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;transition:all .25s}
+.act .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ag);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.act.ok{border-color:var(--ok);background:var(--ok-s)}.act.ok .n{background:var(--ok)}
+.act b{display:block;font-size:17px}.act span{color:var(--mute);font-size:14.5px}
+.worksheet{background:#fff;border-radius:6px;border:1px solid var(--line);box-shadow:var(--sh);padding:14px 18px;font-size:16px;position:relative;background-image:repeating-linear-gradient(transparent 0 31px,#F1E8D8 31px 32px);line-height:32px}
+.worksheet h3{margin:0;font-size:20px;line-height:1.5;color:var(--ag-d)}
+.worksheet b.k{color:var(--chat)}
+.cele{text-align:center;padding:10px;font-weight:800;font-size:18px;color:var(--ok)}
+@media(max-width:520px){.stage{padding:10px 12px 16px}.take{font-size:15px}.lead{font-size:16px}.nav .btn{min-width:70px;padding:9px 10px}.stats{gap:6px}.stat{padding:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important}
+
+
+@media(max-width:779px){.farr{flex-direction:row;gap:8px;min-width:0;padding:0}.farr .ln{height:16px;margin:0}.fbox{padding:8px}.foldbox{padding:10px 8px}.files{gap:2px}}
+#sim{max-height:min(34vh,300px);margin:0 auto}
+@media(min-width:780px){#sim{max-height:min(30vh,280px)}.worksheet{line-height:30px}}
+.hero{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hero .hb{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.hero .hb svg.ic{width:30px;height:30px}
+.hero .hl{flex:none;width:70px;height:3px;background:repeating-linear-gradient(90deg,var(--ag) 0 6px,transparent 6px 11px)}
+@media(min-width:780px){#shCh{max-height:165px;width:100%}#rch{max-height:235px;width:100%}}
+</style></head><body>
+<header><div class="top"><div class="brand"><i><svg class="ic"><use href="#i-bot"/></svg></i>Agent 入門導覽</div><div class="by">by 佑庭</div></div><nav class="tabs" id="tabs" aria-label="章節"></nav></header>
+<div class="gbar"><i id="gb"></i></div>
+<main><div class="stage"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M8.5 17v-4h1.6a1.2 1.2 0 0 1 0 2.4H8.5M13 17v-4h1a2 2 0 0 1 0 4z" stroke-width="1.3"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V5M4 20h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="2" height="4"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4M12 4h.01M9 13.5v1M15 13.5v1M9.5 17.5h5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3l2 5 5 .5-4 3.5 1.3 5L12 14.3 7.7 17l1.3-5L5 8.5 10 8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4L3 11l7 3 3 7z"/><path d="M10 14l11-10"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</defs></svg>
+<div id="pop" role="tooltip"></div>
+
+<!-- ============ 0 開場 ============ -->
+<section class="step" data-sec="0" data-t="歡迎">
+  <div class="hero rv"><span class="hb" style="background:var(--chat)"><svg class="ic"><use href="#i-chat"/></svg></span><span class="hl" style="background:repeating-linear-gradient(90deg,#bbb 0 6px,transparent 6px 11px)"></span><span class="hb bounce" style="background:#F4A261"><svg class="ic"><use href="#i-folder"/></svg></span><span class="hl"></span><span class="hb bounce" style="background:var(--ag)"><svg class="ic"><use href="#i-bot"/></svg></span></div>
+  <h2 class="rv"><em>Agent</em> 到底是什麼？<br>5 分鐘，用「資料夾」看懂它</h2>
+  <p class="lead rv">寫給正在用聊天 AI、想知道下一步是什麼的你。不用會寫程式，只要會用資料夾。</p>
+  <div class="cols c2 rv" style="margin-top:12px">
+    <div class="panel" style="border-color:#C9D6F6;background:var(--chat-s)">
+      <h3><svg class="ic"><use href="#i-chat"/></svg> 你現在用的：聊天 AI</h3>
+      <p>你貼資料進去 → 它回答 → 你再複製回去。</p><span class="tag c">你是搬運工</span>
+    </div>
+    <div class="panel" style="border-color:#F7B9A2;background:var(--ag-s)">
+      <h3><svg class="ic"><use href="#i-bot"/></svg> 這份導覽要講的：Agent</h3>
+      <p>你開一個資料夾給它 → 它自己進去做事 → 做完告訴你。</p><span class="tag a">你是主管</span>
+    </div>
+  </div>
+  <div class="take rv"><b>怎麼看</b><span>按右下角「下一步」或鍵盤 ← →。每一頁只講一件事，全部大約 5 分鐘。</span></div>
+</section>
+
+<section class="step" data-sec="0" data-t="一句話">
+  <h2 class="rv">一句話記住：聊天 AI 是你<em class="c">把資料搬給它</em>，<br><em>agent</em> 是你<em>把資料夾開給它</em></h2>
+  <div class="flow rv" style="margin-top:6px">
+    <div class="fbox chat"><b>聊天 AI</b><div class="minichat"><div class="u">（貼上一張收據）</div><div class="b">好，這是計程車 $280</div></div><span class="mut">它只看得到你貼進來的</span></div>
+    <div class="fbox ag"><b>Agent</b><div class="avatar"><svg class="ic"><use href="#i-bot"/></svg></div><span class="mut">你給它一個資料夾，它自己找、自己做</span></div>
+  </div>
+  <p class="rv" style="margin-top:12px"><button class="gl" data-g="agent">Agent</button>＝能自己把一整件事做完的 AI 幫手。點虛線的字，隨時可以看白話解釋。</p>
+  <div class="take rv"><b>記住</b><span>差別不在「誰比較聰明」，在於它「摸得到什麼」。</span></div>
+</section>
+
+<!-- ============ 1 差別 ============ -->
+<section class="step" data-sec="1" data-t="聊天 AI">
+  <h2 class="rv">聊天 AI 很會想，但<em class="c">只看得到你貼進來的東西</em></h2>
+  <div class="flow rv">
+    <div class="fbox"><div class="files"><span class="fi"><svg class="ic"><use href="#i-img"/></svg>收據</span><span class="fi"><svg class="ic"><use href="#i-pdf"/></svg>發票</span><span class="fi"><svg class="ic"><use href="#i-sheet"/></svg>對帳單</span></div><b>你的檔案</b></div>
+    <div class="farr"><span>你手動貼</span><div class="ln"></div></div>
+    <div class="fbox chat"><svg class="ic" style="width:34px;height:34px;color:var(--chat)"><use href="#i-chat"/></svg><b>聊天視窗</b><span class="mut">一次一張、一段一段</span></div>
+    <div class="farr"><span>你手動複製</span><div class="ln"></div></div>
+    <div class="fbox"><svg class="ic" style="width:34px;height:34px"><use href="#i-sheet"/></svg><b>你的表格</b><span class="mut">自己貼回去</span></div>
+  </div>
+  <div style="text-align:center;margin-top:12px" class="rv"><span class="me bounce"><svg class="ic"><use href="#i-person"/></svg>中間搬來搬去的人，是你</span></div>
+  <div class="take rv"><b>記住</b><span>聊天 AI 擅長「想」與「說」，檔案的搬運靠你的手。</span></div>
+</section>
+
+<section class="step" data-sec="1" data-t="Agent">
+  <h2 class="rv">Agent 的差別：你給它一個<em>資料夾的<button class="gl" data-g="perm">權限</button></em>，它自己進去做事</h2>
+  <div class="flow rv">
+    <div class="fbox"><svg class="ic" style="width:34px;height:34px"><use href="#i-person"/></svg><b>你</b><span class="mut">給資料夾權限<br>＋說一句目標</span></div>
+    <div class="farr ag"><span>一次就好</span><div class="ln"></div></div>
+    <div class="foldbox"><span class="lab"><svg class="ic"><use href="#i-key"/></svg> 只開這一個資料夾</span>
+      <div class="files" style="margin-top:6px"><span class="fi"><svg class="ic"><use href="#i-img"/></svg>收據</span><span class="fi"><svg class="ic"><use href="#i-pdf"/></svg>發票</span><span class="fi"><svg class="ic"><use href="#i-sheet"/></svg>對帳單</span></div>
+      <div class="avatar bounce"><svg class="ic"><use href="#i-bot"/></svg></div>
+      <div class="chips" style="justify-content:center"><span class="tool">打開檔案</span><span class="tool">改檔名</span><span class="tool">算數字</span><span class="tool">畫圖</span><span class="tool">寫報告</span></div>
+    </div>
+    <div class="farr ag"><span>做好放回去</span><div class="ln"></div></div>
+    <div class="fbox ag"><svg class="ic" style="width:34px;height:34px"><use href="#i-sheet"/></svg><b>成果</b><span class="mut">表格、圖、摘要<br>直接出現在資料夾</span></div>
+  </div>
+  <div class="take rv"><b>記住</b><span>Agent 不是更會聊天，而是「有手」：能開檔案、改檔案、做出新檔案。</span></div>
+</section>
+
+<section class="step" data-sec="1" data-t="賽跑">
+  <h2 class="rv">同一件事比一比：整理 12 張收據，看<em>你要動手幾次</em></h2>
+  <div class="race rv">
+    <div class="lane chat"><div class="lh"><b><svg class="ic"><use href="#i-chat"/></svg> 聊天 AI</b><span class="cnt">你要動手 <span class="big"><b id="rcN">0</b></span> 次 <span class="done">✓ 完成</span></span></div><div class="track"><i id="rcB"></i></div><div class="lg" id="rcL">貼收據 12 次、複製答案 12 次、再整併 1 次。</div></div>
+    <div class="lane ag"><div class="lh"><b><svg class="ic"><use href="#i-bot"/></svg> Agent</b><span class="cnt">你要動手 <span class="big"><b id="raN">0</b></span> 次 <span class="done">✓ 完成</span></span></div><div class="track"><i id="raB"></i></div><div class="lg" id="raL">給資料夾、說目標、最後確認。</div></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap" class="rv"><button class="btn p" id="rcGo">▶ 開始比賽</button><span class="tag ex">範例數字</span><span class="mut" id="rcRes"></span></div>
+  <div class="take rv"><b>記住</b><span>收據越多，聊天要搬的次數越多（120 張要 241 次）；agent 還是那 3 次。</span></div>
+</section>
+
+<section class="step" data-sec="1" data-t="四步驟">
+  <h2 class="rv">Agent 不是一次回答，而是照<em><button class="gl" data-g="flow">工作流程</button></em>一步步做</h2>
+  <div class="loop rv" id="loop">
+    <div class="lp" role="button" tabindex="0" data-i="0"><svg class="ic"><use href="#i-list"/></svg>① 計畫<small>先想要怎麼做</small></div>
+    <div class="lp" role="button" tabindex="0" data-i="1"><svg class="ic"><use href="#i-hand"/></svg>② 動手<small>用<button class="gl" data-g="tool" style="font-size:12.5px">工具</button>做事</small></div>
+    <div class="lp" role="button" tabindex="0" data-i="2"><svg class="ic"><use href="#i-eye"/></svg>③ 檢查<small>回頭看有沒有錯</small></div>
+    <div class="lp" role="button" tabindex="0" data-i="3"><svg class="ic"><use href="#i-chat"/></svg>④ 報告<small>告訴你做了什麼</small></div>
+  </div>
+  <div class="panel lpd rv" id="lpd"></div>
+  <div class="askrow rv"><span class="tag r">遇到刪除、寄出等風險動作</span> → 它會先停下來<b>問你</b>，你說可以才做。</div>
+  <div class="take rv"><b>記住</b><span>規劃 → 動手 → 檢查 → 報告。聊天 AI 通常只做到「回答」那一步。</span></div>
+</section>
+
+<section class="step" data-sec="1" data-t="分工">
+  <h2 class="rv">不是誰取代誰：<em class="c">問問題用聊天</em>，<em>做一整批事交給 agent</em></h2>
+  <div class="cols c2 rv">
+    <div class="panel" style="border-color:#C9D6F6"><h3 style="color:var(--chat)"><svg class="ic"><use href="#i-chat"/></svg> 聊天 AI 就很好</h3>
+      <ul style="margin:0;padding-left:20px"><li>問一個名詞是什麼意思</li><li>幫我想標題、改文句</li><li>討論想法、練習對話</li><li>一兩張圖、一小段文字</li></ul></div>
+    <div class="panel" style="border-color:#F7B9A2"><h3 style="color:var(--ag-d)"><svg class="ic"><use href="#i-bot"/></svg> 交給 agent 更省力</h3>
+      <ul style="margin:0;padding-left:20px"><li>很多檔案要一起處理</li><li>要整理、改名、做出新檔案</li><li>每個月都要重複做的事</li><li>要算數字、做表、畫圖</li></ul></div>
+  </div>
+  <div class="take rv"><b>記住</b><span>檔案少、只想聊聊：聊天。檔案多、步驟多、會重複：agent。</span></div>
+</section>
+<!-- ============ 2 資料夾 ============ -->
+<section class="step" data-sec="2" data-t="鑰匙">
+  <h2 class="rv">給權限，就像<em>只交出一間房間的鑰匙</em>。點一個資料夾試試</h2>
+  <div class="doors rv" id="doors">
+    <button class="door" data-d="0"><svg class="ic"><use href="#i-folder"/></svg>公司財務_11月<span class="st"></span></button>
+    <button class="door" data-d="1"><svg class="ic"><use href="#i-folder"/></svg>水火箭實驗<span class="st"></span></button>
+    <button class="door" data-d="2"><svg class="ic"><use href="#i-folder"/></svg>家人私人照片<span class="st"></span></button>
+    <button class="door" data-d="3"><svg class="ic"><use href="#i-folder"/></svg>報稅與證件<span class="st"></span></button>
+    <button class="door" data-d="4"><svg class="ic"><use href="#i-folder"/></svg>整個「文件」<span class="st"></span></button>
+  </div>
+  <div class="note rv" id="doorMsg" style="margin-top:12px;min-height:54px"></div>
+  <div class="take rv"><b>記住</b><span><button class="gl" data-g="perm">權限</button>給得越小越安心：這次用得到的資料夾，才給。</span></div>
+</section>
+
+<section class="step" data-sec="2" data-t="開關">
+  <h2 class="rv">打開權限，看 agent <em>自己在資料夾裡做事</em></h2>
+  <div class="cols w12 rv">
+    <div>
+      <div class="win"><div class="wt"><i class="d"></i><i class="d"></i><i class="d"></i><svg class="ic"><use href="#i-folder"/></svg> 公司財務_11月</div><ul class="flist" id="fl"></ul></div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+        <label class="sw"><input type="checkbox" id="permSw"><span class="kn"></span><span id="permTx">權限：關</span></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p" id="runBtn">請 Agent 整理這個月</button><button class="btn sm" id="runReset">重來</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="log" id="log"><div class="dim">（等你按下按鈕…）</div></div>
+      <div id="mres" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="take rv"><b>記住</b><span>權限關著：它看不到檔案，只能請你貼過來（就是聊天 AI）。權限打開：它自己做。</span></div>
+</section>
+
+<section class="step" data-sec="2" data-t="安全">
+  <h2 class="rv">放心用的三個習慣，<em>一個一個點「懂了」</em></h2>
+  <div class="rv" style="display:grid;gap:10px">
+    <button class="rule" data-r="0"><span class="n">1</span><div><b>只給「一個」資料夾</b><span>專門建一個工作用的資料夾，不要給整台電腦。</span></div></button>
+    <button class="rule" data-r="1"><span class="n">2</span><div><b>先留備份</b><span>把原始檔複製一份放在別處，最壞也能還原。</span></div></button>
+    <button class="rule" data-r="2"><span class="n">3</span><div><b>刪除、寄出前要先問你</b><span>在指令裡寫清楚；好的 agent 本來也會先停下來問。</span></div></button>
+  </div>
+  <div class="shield rv" id="shield"><svg class="ic"><use href="#i-shield"/></svg><span id="sdTx">還差 3 個習慣</span></div>
+  <div class="take rv"><b>記住</b><span>就像請新同事：先給一個小範圍、留好備份、重要的事先問你。</span></div>
+</section>
+
+<section class="step" data-sec="2" data-t="先問你">
+  <h2 class="rv">遇到有風險的動作，<em>它會停下來問你</em>。你來決定看看</h2>
+  <div class="chips rv" id="askChips" style="margin-bottom:10px"><button class="chip on" data-a="0">要刪除檔案</button><button class="chip" data-a="1">要寄出信件</button></div>
+  <div class="ask rv"><div class="q"><div class="avatar" style="width:40px;height:40px;border-radius:12px"><svg class="ic" style="width:24px;height:24px"><use href="#i-bot"/></svg></div><div id="askQ" style="font-weight:700"></div></div>
+    <div class="chips"><button class="btn sm p" data-ans="ok">允許</button><button class="btn sm" data-ans="no">不要</button><button class="btn sm" data-ans="see">先讓我看看</button></div>
+    <div class="res" id="askR">請選一個答案。</div></div>
+  <div class="take rv"><b>記住</b><span>不可逆的事（刪除、寄出、付款）一律先問你；你說可以，它才動手。</span></div>
+</section>
+
+<!-- ============ 3 公司財務 ============ -->
+<section class="step" data-sec="3" data-t="情境">
+  <h2 class="rv">情境一：月底，<em>一個資料夾</em>裝著所有帳務材料</h2>
+  <div class="cols c2 rv">
+    <div class="win"><div class="wt"><i class="d"></i><i class="d"></i><i class="d"></i><svg class="ic"><use href="#i-folder"/></svg> 公司財務_11月</div>
+      <ul class="flist" style="min-height:0"><li><svg class="ic"><use href="#i-sheet"/></svg><span class="t">銀行對帳單_2026-11.csv</span><span class="tag c">38 筆</span></li><li><svg class="ic"><use href="#i-img"/></svg><span class="t">收據照片（手機拍的）</span><span class="tag c">12 張</span></li><li><svg class="ic"><use href="#i-pdf"/></svg><span class="t">廠商發票 PDF</span><span class="tag c">5 份</span></li></ul></div>
+    <div class="panel"><h3>每個月都很煩的四件事</h3>
+      <ul style="margin:0;padding-left:20px"><li>收據一張張看、一張張打</li><li>對帳單和收據對不起來</li><li>有沒有重複、不尋常的支出？</li><li>還要整理給會計的說明</li></ul></div>
+  </div>
+  <p class="rv mut" style="margin-top:8px"><span class="tag ex">範例數字</span> 檔案數量只是舉例。</p>
+  <div class="take rv"><b>記住</b><span>這種「材料多、步驟固定、每月重複」的事，最適合交給 agent。</span></div>
+</section>
+
+<section class="step" data-sec="3" data-t="搬運量">
+  <h2 class="rv">收據越多，聊天要搬的次數越多；<em>agent 幾乎不變</em></h2>
+  <div class="panel rv"><label class="f" for="rcn" style="margin:0">這個月有幾張收據？<b id="rcnV" style="color:var(--ag-d);font-size:20px">12</b> 張</label>
+    <input type="range" class="range" id="rcn" min="5" max="120" step="1" value="12">
+    <div class="cols c2" style="margin-top:6px">
+      <div><b style="color:var(--chat)">聊天 AI</b> <span class="mut">你要動手</span> <span class="big" id="cN" style="font-size:28px">25</span> 次
+        <div class="track"><i id="cBar" style="width:20%;background:var(--chat)"></i></div><span class="mut" id="cT"></span></div>
+      <div><b style="color:var(--ag-d)">Agent</b> <span class="mut">你要動手</span> <span class="big" id="aN" style="font-size:28px">3</span> 次
+        <div class="track"><i id="aBar" style="width:3%;background:var(--ag)"></i></div><span class="mut" id="aT"></span></div>
+    </div></div>
+  <p class="mut rv" style="margin-top:8px"><span class="tag ex">範例估算</span> 聊天：貼一次＋複製一次＋最後整併一次；每次約 20 秒。Agent：給資料夾、說目標、最後確認。</p>
+  <div class="take rv"><b>記住</b><span>省下的不只是時間，更是「一直盯著、一直複製貼上」的力氣。</span></div>
+</section>
+
+<section class="step" data-sec="3" data-t="檢查異常">
+  <h2 class="rv">Agent 不只整理，還會<em>幫你抓出怪怪的地方</em>。點黃色那幾列</h2>
+  <div class="cols w21 rv">
+    <div><table class="t" id="tx"></table><p class="mut" style="margin-top:6px"><span class="tag ex">範例數字</span> 7 筆合計 NT$26,490</p></div>
+    <div class="note" id="txNote" style="align-self:start"></div>
+  </div>
+  <div class="take rv"><b>記住</b><span>它負責「找出來、標起來」，要不要處理，由你和會計決定。</span></div>
+</section>
+
+<section class="step" data-sec="3" data-t="給會計">
+  <h2 class="rv">最後它寫好<em>給會計的摘要草稿</em>，你看過再寄</h2>
+  <div class="chips rv" style="margin-bottom:10px" id="memoChips"><button class="chip on" data-m="0">簡短版</button><button class="chip" data-m="1">詳細版</button></div>
+  <div class="memo rv" id="memo"></div>
+  <p class="mut rv" style="margin-top:8px"><span class="tag ex">範例數字</span> 草稿由 agent 產生，寄出前一定由你確認。</p>
+  <div class="take rv"><b>記住</b><span>Agent 把一大堆整理工作，變成你「看一遍、改幾個字」。送出的人還是你。</span></div>
+</section>
+<!-- ============ 4 水火箭 ============ -->
+<section class="step" data-sec="4" data-t="今天的影片">
+  <h2 class="rv">情境二：今天孩子玩水火箭，<em>那支錄影就是最好的 agent 教材</em></h2>
+  <div class="cols c2 rv">
+    <div class="win"><div class="wt"><i class="d"></i><i class="d"></i><i class="d"></i><svg class="ic"><use href="#i-folder"/></svg> 水火箭實驗</div>
+      <ul class="flist" style="min-height:0"><li><svg class="ic"><use href="#i-vid"/></svg><span class="t">發射1_水200ml.mp4</span></li><li><svg class="ic"><use href="#i-vid"/></svg><span class="t">發射2_水300ml.mp4</span></li><li><svg class="ic"><use href="#i-vid"/></svg><span class="t">發射3_水400ml.mp4</span></li><li><svg class="ic"><use href="#i-file"/></svg><span class="t">筆記.txt（水量、天氣）</span></li></ul></div>
+    <div class="panel"><h3>把影片放進資料夾，agent 可以…</h3>
+      <ul style="margin:0;padding-left:20px"><li>把影片拆成一張張畫面</li><li>數格子，算出飛行時間、估高度</li><li>每次發射做成一列表格</li><li>畫圖、寫成孩子看得懂的報告</li></ul></div>
+  </div>
+  <p class="mut rv" style="margin-top:8px"><span class="tag ex">範例</span> 檔名和水量只是舉例，換成你們自己的影片就行。</p>
+  <div class="take rv"><b>記住</b><span>影片不用一支一支貼進聊天，整個資料夾交給它，一次做完。</span></div>
+</section>
+
+<section class="step" data-sec="4" data-t="數格子">
+  <h2 class="rv">影片是一格一格的圖。<em>數格子，就能算出飛了幾秒</em></h2>
+  <div class="cols w21 rv">
+    <div><svg class="sc" id="scn" viewBox="0 -34 600 264" role="img" aria-label="火箭飛行示意"></svg>
+      <div class="film" id="film"></div>
+      <input type="range" class="range" id="frm" min="0" max="120" value="0" aria-label="影片第幾格">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" id="fpl">▶ 播放</button><button class="btn sm" id="fup">跳到起飛那格</button><button class="btn sm" id="fdn">跳到落地那格</button></div></div>
+    <div>
+      <div class="stats"><div class="stat"><small>現在</small><b id="fNow">第 0 格</b></div><div class="stat"><small>秒數</small><b id="fSec">0.0 秒</b></div><div class="stat"><small>狀態</small><b id="fSt">地面</b></div></div>
+      <div class="note" style="margin-top:10px"><b>Agent 的算法</b><br>起飛 第 12 格、落地 第 99 格<br>飛行時間 ＝ (99 − 12) ÷ 30 格/秒 ＝ <b>2.9 秒</b><br>上去、下來各花一半時間，所以高度 ≈ 9.8 × 2.9² ÷ 8 ≈ <b style="color:var(--ag-d)">10.3 公尺</b></div>
+      <p class="mut" style="margin-top:6px"><span class="tag ex">範例數字</span> 估算：假設直上直下、不計空氣阻力。</p>
+    </div>
+  </div>
+  <div class="take rv"><b>記住</b><span>影片每秒 30 格；數到幾格，就知道飛了幾秒。這個數數字的苦工交給 agent。</span></div>
+</section>
+
+<section class="step" data-sec="4" data-t="發射模擬">
+  <h2 class="rv">自己玩玩看：<em>水加多少，火箭飛最高？</em></h2>
+  <div class="cols c2 rv">
+    <div><svg class="sc" id="sim" viewBox="0 0 320 300" role="img" aria-label="水火箭發射模擬"></svg></div>
+    <div>
+      <div class="panel"><label class="f" for="wat" style="margin:0">瓶子裡的水：<b id="watV" style="color:var(--chat);font-size:20px">300</b> 毫升</label>
+        <input type="range" class="range" id="wat" min="0" max="1000" step="50" value="300" style="accent-color:var(--chat)">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p" id="shoot">🚀 發射！</button><button class="btn sm" id="shClr">清除紀錄</button></div></div>
+      <div class="panel" style="margin-top:10px"><b>每次發射都會記下來</b> <span class="tag ex">範例數字・示意模擬</span><svg id="shCh" viewBox="0 0 320 138" style="width:100%;height:auto"></svg><div class="mut" id="shTx">還沒發射。按上面的按鈕！</div></div>
+    </div>
+  </div>
+    <div class="take rv"><b>記住</b><span>每發射一次就多一個點。Agent 做的，就是替你把這些點整理成表和圖。</span></div>
+</section>
+
+<section class="step" data-sec="4" data-t="表格與圖">
+  <h2 class="rv">Agent 把每次發射整理成<em>表格和圖</em>。換一個變數看看</h2>
+  <div class="chips rv" id="varChips" style="margin-bottom:10px"><button class="chip on" data-v="0">水量</button><button class="chip" data-v="1">打氣次數</button><button class="chip" data-v="2">尾翼片數</button></div>
+  <div class="cols c2 rv">
+    <div><table class="t" id="rt"></table></div>
+    <div class="panel"><svg id="rch" viewBox="0 0 360 230" style="width:100%;height:auto"></svg><div id="rBest" style="font-weight:700"></div></div>
+  </div>
+  <p class="mut rv" style="margin-top:6px"><span class="tag ex">範例數字</span> 下次實驗換成別的變數，只要改一句話。</p>
+  <div class="take rv"><b>記住</b><span>一次只改一個變數、其他都一樣，圖才看得出「是它造成的」。</span></div>
+</section>
+
+<section class="step" data-sec="4" data-t="實驗報告">
+  <h2 class="rv">最後，agent 寫成<em>孩子看得懂的實驗報告</em></h2>
+  <div class="chips rv" id="varChips2" style="margin-bottom:10px"><button class="chip on" data-v="0">水量</button><button class="chip" data-v="1">打氣次數</button><button class="chip" data-v="2">尾翼片數</button></div>
+  <div class="worksheet rv" id="wsh"></div>
+  <div class="take rv"><b>記住</b><span>孩子負責好奇和動手玩；整理、算數、寫報告的苦工交給 agent。</span></div>
+</section>
+
+<!-- ============ 5 動手 ============ -->
+<section class="step" data-sec="5" data-t="小測驗">
+  <h2 class="rv">小測驗：這件事，<em class="c">聊天</em>就好，還是<em>交給 agent</em>？</h2>
+  <div class="quiz rv"><div class="pbar" id="qbar"></div><div class="card" id="qcard"></div>
+    <div class="qbtns"><button class="btn c" data-q="c"><svg class="ic"><use href="#i-chat"/></svg> 聊天就好</button><button class="btn a" data-q="a"><svg class="ic"><use href="#i-bot"/></svg> 交給 agent</button></div>
+    <div class="fb" id="qfb"></div></div>
+</section>
+
+<section class="step" data-sec="5" data-t="指令小幫手">
+  <h2 class="rv">想讓 agent 做事，<em>一句好指令</em>就夠。幫你組好</h2>
+  <div class="cols w12 rv">
+    <div class="panel">
+      <div class="chips" id="pcChips"><button class="chip on" data-p="0">公司財務</button><button class="chip" data-p="1">水火箭影片</button><button class="chip" data-p="2">我自己的</button></div>
+      <label class="f" for="pcF">資料夾名稱</label><input type="text" id="pcF">
+      <label class="f" for="pcG">我想要它…</label><textarea id="pcG"></textarea>
+      <label class="f">想要哪些成果</label>
+      <div class="chips" id="pcO"><button class="chip on" data-o="表格（Excel 或 CSV）">表格</button><button class="chip" data-o="圖表">圖表</button><button class="chip" data-o="一份摘要或報告">摘要／報告</button></div>
+      <label class="f">安全規則</label>
+      <label class="ck"><input type="checkbox" class="pr" value="只在這個資料夾裡工作，不要碰其他地方" checked>只動這個資料夾</label>
+      <label class="ck"><input type="checkbox" class="pr" value="原始檔不要刪除或覆蓋，要改動前先問我" checked>不刪、不覆蓋，改動前先問</label>
+      <label class="ck"><input type="checkbox" class="pr" value="不要寄出任何東西或上傳到網路" checked>不寄信、不上傳</label>
+      <label class="ck"><input type="checkbox" class="pr" value="每個步驟做完用一兩句話跟我回報">每步簡短回報</label>
+    </div>
+    <div><pre class="out" id="pcOut"></pre>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="pcCopy"><svg class="ic"><use href="#i-copy"/></svg> 複製指令</button><span class="mut" id="pcMsg">改上面的欄位，右邊會跟著變。</span></div></div>
+  </div>
+</section>
+
+<section class="step" data-sec="5" data-t="下一步">
+  <h2 class="rv">下一步：<em>你可以這樣開始</em></h2>
+  <div class="rv" id="acts">
+    <button class="act"><span class="n">1</span><div><b>建一個「練習資料夾」</b><span>把 5～10 個檔案「複製」進去（收據照片、發票 PDF，或水火箭影片）。原檔留在別處當備份。</span></div></button>
+    <button class="act"><span class="n">2</span><div><b>找一個能讀資料夾的 agent 工具，只授權這一個</b><span>像是能存取電腦或雲端資料夾的 agent 型工具；一開始只開練習資料夾。</span></div></button>
+    <button class="act"><span class="n">3</span><div><b>貼上上一頁組好的指令，看它每一步</b><span>它問「可以刪嗎？」「可以寄嗎？」時，先按不要。看懂它在做什麼，再慢慢放手。</span></div></button>
+  </div>
+  <div class="cele" id="cele"></div>
+  <div class="take rv"><b>記住</b><span>從一個小資料夾開始，三次之後你就會有手感。祝玩得開心！</span></div>
+  <p class="mut" style="text-align:right;margin-top:8px;font-size:12px">by 佑庭</p>
+</section>
+</div></main>
+<footer><div class="nav"><button class="btn" id="prev">← 上一步</button><div class="dots" id="dots"></div><button class="btn p" id="next">下一步 →</button></div><div class="hint">鍵盤 ← → 也可以翻頁</div></footer>
+<script>(function(){
+'use strict';
+const Q=new URLSearchParams(location.search),SHOT=Q.has('shot'),TEST=Q.has('test');
+if(SHOT||TEST)document.documentElement.classList.add('noanim');
+const RM=SHOT||TEST||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SEC=['開場','差別','資料夾','公司財務','水火箭','動手'];
+const steps=$$('.step'),meta=[],cnt={};
+steps.forEach((el,i)=>{const s=+el.dataset.sec;cnt[s]=(cnt[s]||0)+1;meta.push({el,sec:s,n:cnt[s],t:el.dataset.t});});
+const errs=[];window.addEventListener('error',e=>errs.push(e.message));
+let cur=-1,seen=new Set(),timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};
+function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];}
+/* ---------- nav ---------- */
+const tabs=$('#tabs'),dots=$('#dots');
+SEC.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.innerHTML='<b>'+(i+1)+'</b>'+s;b.onclick=()=>go(meta.findIndex(m=>m.sec===i));tabs.appendChild(b);});
+function renderDots(sec){dots.innerHTML='';meta.forEach((m,i)=>{if(m.sec!==sec)return;const d=document.createElement('button');d.className='dot'+(i===cur?' on':seen.has(i)?' seen':'');d.setAttribute('aria-label','第 '+m.n+' 頁：'+m.t);d.title=m.t;d.onclick=()=>go(i);dots.appendChild(d);});}
+function go(i,quiet){
+  i=Math.max(0,Math.min(meta.length-1,i));if(i===cur)return;
+  const back=i<cur;clearT();hidePop();
+  if(cur>=0){meta[cur].el.classList.remove('on');seen.add(cur);}
+  document.body.classList.toggle('back',back);
+  cur=i;const m=meta[i];m.el.classList.add('on');
+  $$('.rv',m.el).forEach((e,k)=>e.style.setProperty('--i',k));
+  if(!m.el.querySelector('.kick')){const k=document.createElement('div');k.className='kick';k.textContent=SEC[m.sec]+' · 第 '+m.n+' / '+cnt[m.sec]+' 頁 · '+m.t;m.el.insertBefore(k,m.el.firstChild);}
+  $('main').scrollTop=0;fit();
+  $$('.tab').forEach((t,k)=>{t.classList.toggle('on',k===m.sec);t.classList.toggle('past',k<m.sec)});
+  const ton=$('.tab.on');if(ton&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=ton.offsetLeft-(tabs.clientWidth-ton.offsetWidth)/2;else tabs.scrollLeft=0;
+  renderDots(m.sec);
+  $('#gb').style.width=((i+1)/meta.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').textContent=i===meta.length-1?'回到開頭':'下一步 →';
+  if(!quiet)history.replaceState(null,'','#s'+m.sec+'-'+m.n);
+  const h=ENTER[m.sec+'-'+m.n];if(h)h();
+}
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur===meta.length-1?0:cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;if(e.key==='ArrowRight'){go(cur+1)}else if(e.key==='ArrowLeft'){go(cur-1)}else if(e.key==='Escape')hidePop();});
+let tx=0,ty=0,tt=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=e.target;},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(tt&&tt.closest&&tt.closest('input,textarea,svg.sc,.tabs'))return;if(Math.abs(dx)>60&&Math.abs(dy)<45){go(cur+(dx<0?1:-1));}},{passive:true});
+function fromHash(){const m=/^#s(\d)-(\d+)/.exec(location.hash);if(m){const i=meta.findIndex(x=>x.sec==+m[1]&&x.n==+m[2]);if(i>=0)return i;}return 0;}
+window.addEventListener('hashchange',()=>go(fromHash()));
+/* ---------- fit (desktop auto-zoom) ---------- */
+function fit(){const st=$('.stage'),mn=$('main');st.style.zoom='';st.style.maxWidth='';if(innerWidth<1000)return;
+  for(const z of [1.3,1.2,1.1,1.0]){st.style.zoom=z;st.style.maxWidth=Math.floor(Math.min(1100,innerWidth-40)/z)+'px';if(mn.scrollHeight<=mn.clientHeight+14)break;}}
+addEventListener('resize',fit);
+/* ---------- glossary ---------- */
+const GL={agent:['agent（代理人）','能自己把一整件事做完的 AI 幫手：它會規劃、動手做、檢查，再回報給你。'],perm:['權限','你同意它可以碰哪些東西。例如：只准它進某一個資料夾，其他地方它進不去。'],tool:['工具','AI 手上能用的功能，像打開檔案、改檔名、算數字、畫圖表。聊天 AI 通常只有「說話」這一個。'],flow:['工作流程','把一件事拆成幾個步驟、照順序做完。例如：計畫 → 動手 → 檢查 → 報告。']};
+const pop=$('#pop');let popBtn=null;
+function hidePop(){pop.style.display='none';popBtn=null;}
+document.addEventListener('click',e=>{const b=e.target.closest('.gl');if(!b){if(!e.target.closest('#pop'))hidePop();return;}
+  e.stopPropagation();if(popBtn===b){hidePop();return;}popBtn=b;const g=GL[b.dataset.g];pop.innerHTML='<b>'+g[0]+'</b>'+g[1];pop.style.display='block';
+  const r=b.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;let x=Math.max(12,Math.min(innerWidth-pw-12,r.left+r.width/2-pw/2));let y=r.bottom+8;if(y+ph>innerHeight-8)y=r.top-ph-8;pop.style.left=x+'px';pop.style.top=Math.max(8,y)+'px';});
+/* ---------- helpers ---------- */
+const IC=n=>'<svg class="ic"><use href="#i-'+n+'"/></svg>';
+const ENTER={};
+const fmt=n=>n.toLocaleString('en-US');
+/* ---------- 1-3 race ---------- */
+function raceReset(){['rcN','raN'].forEach(i=>$('#'+i).textContent='0');$('#rcB').style.width=$('#raB').style.width='0';$$('.lane').forEach(l=>l.classList.remove('fin'));$('#rcRes').textContent='';$('#rcL').textContent='貼收據 12 次、複製答案 12 次、再整併 1 次。';$('#raL').textContent='給資料夾、說目標、最後確認。';}
+function raceFinish(){$('#rcN').textContent=25;$('#raN').textContent=3;$('#rcB').style.width=$('#raB').style.width='100%';$$('.lane').forEach(l=>l.classList.add('fin'));$('#rcRes').textContent='聊天 AI：你動手 25 次　Agent：你動手 3 次';$('#rcL').textContent='整併完成。';$('#raL').textContent='成果已放進資料夾，等你確認。';}
+function raceGo(){clearT();raceReset();if(RM){raceFinish();return;}
+  let n=0;const cl=every(()=>{n++;$('#rcN').textContent=n;$('#rcB').style.width=(n/25*100)+'%';$('#rcL').textContent=n===25?'整併貼進 Excel…':(n%2?'貼上第 '+((n+1)/2)+' 張收據…':'複製第 '+(n/2)+' 張的答案…');if(n>=25){clearInterval(cl);$$('.lane.chat').forEach(l=>l.classList.add('fin'));chk();}},130);
+  $('#raN').textContent=1;$('#raB').style.width='5%';$('#raL').textContent='你：把資料夾交給它';
+  later(()=>{$('#raN').textContent=2;$('#raB').style.width='10%';$('#raL').textContent='你：說目標「整理成月支出表」';},500);
+  const txt=['Agent：讀取 12 張收據…','Agent：改檔名、建立表格…','Agent：檢查總數、畫圖…'];let k=0;
+  later(()=>{const t=every(()=>{k++;$('#raB').style.width=(10+k*25)+'%';$('#raL').textContent=txt[Math.min(k-1,2)];if(k>=3){clearInterval(t);later(()=>{$('#raN').textContent=3;$('#raB').style.width='100%';$('#raL').textContent='你：確認成果 ✓';$$('.lane.ag').forEach(l=>l.classList.add('fin'));chk();},450);}},450);},900);
+  function chk(){if($$('.lane.fin').length===2)$('#rcRes').textContent='聊天 AI：你動手 25 次　Agent：你動手 3 次';}
+}
+$('#rcGo').onclick=raceGo;ENTER['1-3']=()=>{raceReset();};
+/* ---------- 1-4 loop ---------- */
+const LPD=['Agent 先列出計畫：「先看資料夾有什麼 → 把收據改名 → 算出每月支出 → 找出重複」，讓你知道它打算怎麼做。','用工具照計畫做事：打開檔案、讀出照片裡的字、改檔名、建立表格。','做完回頭看：總數對不對？有沒有重複？對不上就回去修正，不會直接丟給你。','告訴你做了什麼、哪裡需要你決定。成果都放在資料夾裡，你打開就能看。'];
+let lpI=0,lpAuto=true;
+function setLp(i){lpI=i;$$('.lp').forEach((e,k)=>e.classList.toggle('on',k===i));$('#lpd').textContent=LPD[i];}
+$$('.lp').forEach(e=>{const f=ev=>{if(ev.target.closest('.gl'))return;lpAuto=false;setLp(+e.dataset.i);};e.addEventListener('click',f);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f(ev)}});});
+ENTER['1-4']=()=>{lpAuto=true;setLp(0);if(!RM)every(()=>{if(lpAuto)setLp((lpI+1)%4)},2400);};
+/* ---------- 2-1 doors ---------- */
+const DM=['好選擇！只放這次要用的帳務檔案。Agent 只進得去這一間，其他房間都是鎖著的。','好選擇！影片和筆記都在這裡，剛剛好。','這次的工作用不到它，先不要給。權限只在需要的時候才開。','裡面是敏感資料，這次用不到，先不要給。','範圍太大了：連不需要的檔案都能被看到。建議另外建一個小資料夾，只放這次要用的。'];
+function setDoor(i){$$('.door').forEach((d,k)=>{d.classList.toggle('on',k===i);$('.st',d).innerHTML=k===i?IC('key')+'有權限':IC('lock')+'鎖著';$('use',d).setAttribute('href',k===i?'#i-folder':'#i-folder');});$('#doorMsg').textContent=DM[i];$('#doorMsg').dataset.d=i;}
+$$('.door').forEach(d=>d.onclick=()=>setDoor(+d.dataset.d));setDoor(0);
+/* ---------- 2-2 mock folder ---------- */
+const FI={csv:'sheet',jpg:'img',pdf:'pdf',xlsx:'sheet',png:'chart',txt:'file'};
+const F0=()=>[{n:'銀行對帳單_2026-11.csv',e:'csv'},{n:'IMG_4031.jpg',e:'jpg'},{n:'IMG_4032.jpg',e:'jpg'},{n:'IMG_4033.jpg',e:'jpg'},{n:'發票_甲公司.pdf',e:'pdf'},{n:'發票_甲公司(1).pdf',e:'pdf'}];
+let files=F0(),running=false;
+function drawFiles(){$('#fl').innerHTML=files.map(f=>'<li class="'+(f.c||'')+'">'+IC(FI[f.e])+'<span class="t">'+f.n+'</span>'+(f.tag?'<span class="tag '+f.tg+'">'+f.tag+'</span>':'')+'</li>').join('');}
+const MS=[
+ ['p','計畫','先看資料夾：6 個檔案。計畫：讀對帳單 → 整理收據 → 檢查重複 → 做表和圖。',()=>{}],
+ ['a','動手','讀取「銀行對帳單_2026-11.csv」，共 38 筆。',()=>{}],
+ ['a','動手','讀出 3 張收據照片上的字，改成「日期_項目_金額」。',()=>{const nm=['收據/2026-11-03_計程車_280','收據/2026-11-07_客戶午餐_1260','收據/2026-11-15_文具_350'];[1,2,3].forEach((k,j)=>{files[k]={n:nm[j]+'.jpg',e:'jpg',c:'rn',tag:'改名',tg:'c'}});}],
+ ['c','檢查','發現 2 份發票內容一樣 → 先標記，不刪除，等你決定。',()=>{files[4]={n:'發票/發票_甲公司.pdf',e:'pdf'};files[5]={n:'發票/發票_甲公司(1).pdf',e:'pdf',c:'flag',tag:'疑似重複',tg:'ex'};}],
+ ['a','動手','建立「11月支出表.xlsx」和「支出分類圖.png」。',()=>{files.push({n:'11月支出表.xlsx',e:'xlsx',c:'new',tag:'新',tg:'g'},{n:'支出分類圖.png',e:'png',c:'new',tag:'新',tg:'g'});}],
+ ['r','報告','摘要寫好了：「給會計的摘要.txt」。需要你決定：1 筆疑似重複。',()=>{files.push({n:'給會計的摘要.txt',e:'txt',c:'new',tag:'新',tg:'g'});showBars();}]];
+function showBars(){const d=[['交通',280],['餐飲',1260],['服務費',8400],['辦公',350],['廣告',12600],['訂閱',3600]];$('#mres').innerHTML='<div class="note"><b>支出分類圖</b> <span class="tag ex">範例數字</span>'+d.map(x=>'<div class="mbar"><span style="width:44px">'+x[0]+'</span><i style="width:'+Math.max(3,x[1]/12600*55)+'%"></i><span>'+fmt(x[1])+'</span></div>').join('')+'</div>';}
+function logAdd(m,i){const d=document.createElement('div');d.innerHTML='<span class="k '+m[0]+'">'+m[1]+'</span>'+m[2];if(i===0)$('#log').innerHTML='';$('#log').appendChild(d);m[3]();drawFiles();fit();}
+function mockReset(){clearT();running=false;files=F0();drawFiles();$('#log').innerHTML='<div class="dim">（等你按下按鈕…）</div>';$('#mres').innerHTML='';$('#runBtn').disabled=false;}
+function mockRun(){if(running)return;mockReset();
+  if(!$('#permSw').checked){$('#log').innerHTML='<div><span class="k q">卡住</span>我看不到這個資料夾的檔案。請把內容貼給我，或在左邊打開權限。</div>';$('#mres').innerHTML='<div class="note">沒有權限，agent 只能等你貼資料，這就是聊天 AI 的狀態。</div>';return;}
+  running=true;$('#runBtn').disabled=true;
+  MS.forEach((m,i)=>{if(RM)logAdd(m,i);else later(()=>{logAdd(m,i);if(i===MS.length-1){running=false;$('#runBtn').disabled=false;}},i*850+200);});
+  if(RM){running=false;$('#runBtn').disabled=false;}
+}
+$('#permSw').onchange=()=>{$('#permTx').textContent='權限：'+($('#permSw').checked?'開（只有這個資料夾）':'關');mockReset();};
+$('#runBtn').onclick=mockRun;$('#runReset').onclick=mockReset;drawFiles();
+/* ---------- 2-3 rules ---------- */
+function rulesUp(){const n=$$('.rule.ok').length;$('#shield').classList.toggle('on',n===3);$('#sdTx').textContent=n===3?'三個習慣都做到，可以安心開始':'還差 '+(3-n)+' 個習慣';}
+$$('.rule').forEach(r=>r.onclick=()=>{r.classList.toggle('ok');rulesUp();});
+/* ---------- 2-4 ask ---------- */
+const AK=[{q:'我想刪掉「發票_甲公司(1).pdf」，因為它和另一份完全一樣。可以嗎？',ok:'好。它會先把檔案移到「待刪除」資料夾，不是永久刪除，你隨時救得回來。',no:'好，保留原檔，只在摘要裡標註「疑似重複」。',see:'兩份的日期、金額、發票號碼都一樣，只有檔名多了「(1)」。看過再決定吧。'},
+{q:'摘要寫好了，要我寄給會計嗎？',ok:'好。送出前它會再顯示一次收件人和內容，讓你做最後確認。',no:'好，不寄。草稿留在資料夾，你自己看過再寄。',see:'這是草稿全文，你可以先修改，再決定要不要寄。'}];
+let ak=0;
+function setAsk(i){ak=i;$$('#askChips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#askQ').textContent=AK[i].q;$('#askR').textContent='請選一個答案。';}
+$$('#askChips .chip').forEach(c=>c.onclick=()=>setAsk(+c.dataset.a));
+$$('[data-ans]').forEach(b=>b.onclick=()=>{$('#askR').textContent=AK[ak][b.dataset.ans];});setAsk(0);
+/* ---------- 3-2 slider ---------- */
+function rcUp(){const n=+$('#rcn').value;$('#rcnV').textContent=n;const c=2*n+1;$('#cN').textContent=c;$('#aN').textContent=3;$('#cBar').style.width=(c/241*100)+'%';$('#aBar').style.width=(3/241*100+1)+'%';$('#cT').textContent='約 '+Math.round(c*20/60)+' 分鐘一直盯著';$('#aT').textContent='你只要開頭和結尾出現';}
+$('#rcn').oninput=rcUp;rcUp();
+/* ---------- 3-3 table ---------- */
+const TX=[['11/03','計程車',280,'收據'],['11/07','客戶午餐',1260,'收據'],['11/09','甲公司 服務費',4200,'發票'],['11/09','甲公司 服務費',4200,'發票(1)','dup'],['11/15','文具',350,'收據'],['11/21','廣告費',12600,'對帳單','ad'],['11/28','訂閱服務',3600,'對帳單','sub']];
+const TN={dup:['疑似重複','兩筆同一天、同廠商、同金額 4,200，發票號碼也一樣，很可能是同一張發票拍了兩次。','建議：保留一筆，另一筆由你確認後再處理。'],ad:['金額偏高','廣告費 12,600，大約是前 3 個月平均（3,000，範例）的 4 倍。','可能是正常活動，也可能多扣；建議問問負責的人。'],sub:['缺少憑證','銀行有扣款 3,600，但資料夾裡找不到對應的收據或發票。','建議：向廠商索取憑證。']};
+function drawTx(sel){$('#tx').innerHTML='<tr><th>日期</th><th>項目</th><th class="n">金額</th><th>來源</th></tr>'+TX.map((r,i)=>'<tr data-i="'+i+'"'+(r[4]?' class="fl'+(r[4]===sel?' sel':'')+'"':'')+'><td>'+r[0]+'</td><td>'+(r[4]?'⚑ ':'')+r[1]+'</td><td class="n">'+fmt(r[2])+'</td><td>'+r[3]+'</td></tr>').join('');
+  $$('#tx tr.fl').forEach(tr=>tr.onclick=()=>pickTx(TX[+tr.dataset.i][4]));
+  const t=TN[sel];$('#txNote').innerHTML='<span class="tag ex">Agent 的判斷</span> <b>'+t[0]+'</b><p style="margin-top:6px">'+t[1]+'</p><p style="margin:0;color:var(--ag-d);font-weight:700">'+t[2]+'</p>';}
+function pickTx(k){drawTx(k);}drawTx('dup');
+/* ---------- 3-4 memo ---------- */
+const MM=['<b>會計您好：</b><br>附上 11 月支出表（共 7 筆，合計 NT$26,490，已含 1 筆疑似重複）。有 3 項想請您確認：<br>① 甲公司服務費 4,200 疑似重複<br>② 廣告費 12,600 高於平常<br>③ 訂閱服務 3,600 缺少憑證<br>謝謝！','<b>會計您好：</b><br>附上 11 月支出表（共 7 筆，合計 NT$26,490）。<br><b>分類：</b>交通 280、餐飲 1,260、服務費 8,400、辦公 350、廣告 12,600、訂閱 3,600。<br><b>需要確認：</b><br>① 甲公司服務費 4,200 出現兩次、發票號碼相同，疑似重複；若確認重複，實際合計為 NT$22,290。<br>② 廣告費 12,600 約為前 3 個月平均的 4 倍。<br>③ 11/28 訂閱服務 3,600 銀行有扣款，但缺少憑證。<br>謝謝您！'];
+function setMemo(i){$$('#memoChips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));$('#memo').innerHTML=MM[i];}
+$$('#memoChips .chip').forEach(c=>c.onclick=()=>setMemo(+c.dataset.m));setMemo(0);
+/* ---------- 4-2 frames ---------- */
+const FPS=30,LIFT=12,LAND=99,HMAX=10.3,GY=200,PPM=16.5;
+const yAt=f=>{if(f<LIFT||f>LAND)return 0;const u=(f-LIFT)/(LAND-LIFT);return HMAX*4*u*(1-u);};
+const ROCKET=(extra)=>'<g '+(extra||'')+'><path d="M-5 0v-26l5-12 5 12v26z" fill="#fff" stroke="#E8603C" stroke-width="2.2" stroke-linejoin="round"/><path d="M-5 -6l-6 8h6zM5 -6l6 8h-6z" fill="#E8603C"/><circle cx="0" cy="-20" r="2.6" fill="#4F6FD0"/></g>';
+(function(){const sc=$('#scn');let h='<rect x="0" y="'+GY+'" width="600" height="30" fill="#CDE8C0"/><line x1="0" y1="'+GY+'" x2="600" y2="'+GY+'" stroke="#8DB87A" stroke-width="2"/>';
+ [0,5,10].forEach(m=>{const y=GY-m*PPM;h+='<line x1="70" y1="'+y+'" x2="560" y2="'+y+'" stroke="#B9CFE3" stroke-dasharray="4 5"/><text x="64" y="'+(y+5)+'" text-anchor="end" font-size="15" fill="#6B6874">'+m+' 公尺</text>';});
+ h+='<g id="trail"></g><g id="rk" transform="translate(300 '+GY+')">'+ROCKET()+'</g>';sc.innerHTML=h;
+ const fl=$('#film');fl.innerHTML='';for(let f=0;f<=120;f+=12){const d=document.createElement('div');d.innerHTML='<span>'+f+'</span><i style="left:50%;bottom:'+(4+yAt(f)/HMAX*30)+'px"></i>';d.dataset.f=f;fl.appendChild(d);}})();
+function setFrame(f){f=+f;$('#frm').value=f;const y=yAt(f);$('#rk').setAttribute('transform','translate(300 '+(GY-y*PPM)+')');let tr='';for(let g=LIFT;g<f&&g<=LAND;g+=4)tr+='<circle cx="300" cy="'+(GY-yAt(g)*PPM+8)+'" r="2.4" fill="#F4A261" opacity=".7"/>';$('#trail').innerHTML=tr;
+ $('#fNow').textContent='第 '+f+' 格';$('#fSec').textContent=(f/FPS).toFixed(1)+' 秒';$('#fSt').textContent=f<LIFT?'地面':f>LAND?'已落地':'飛行中';
+ $$('#film div').forEach(d=>d.classList.toggle('cur',+d.dataset.f<=f&&f<+d.dataset.f+12));}
+$('#frm').oninput=e=>{clearT();setFrame(e.target.value);};
+$('#fup').onclick=()=>{clearT();setFrame(LIFT);};$('#fdn').onclick=()=>{clearT();setFrame(LAND);};
+$('#fpl').onclick=()=>{clearT();if(RM){setFrame(55);return;}let f=0;every(()=>{setFrame(f++);if(f>120)clearT();},33);};
+ENTER['4-2']=()=>setFrame(0);setFrame(0);
+/* ---------- 4-3 simulator ---------- */
+const AN=[[0,2.0],[100,5.1],[200,8.4],[300,10.3],[400,11.2],[500,9.3],[600,7.0],[800,4.2],[1000,2.6]];
+function hOf(w){for(let i=1;i<AN.length;i++)if(w<=AN[i][0]){const a=AN[i-1],b=AN[i];return a[1]+(b[1]-a[1])*(w-a[0])/(b[0]-a[0]);}return AN[AN.length-1][1];}
+const SGY=270,SP=16;let shots=[],flying=false;
+function simBuild(){const s=$('#sim');let h='<rect x="0" y="'+SGY+'" width="320" height="30" fill="#CDE8C0"/>';
+ [0,5,10,15].forEach(m=>{const y=SGY-m*SP;h+='<line x1="50" y1="'+y+'" x2="310" y2="'+y+'" stroke="#B9CFE3" stroke-dasharray="4 5"/><text x="44" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#6B6874">'+m+' 公尺</text>';});
+ h+='<line id="pk" x1="50" x2="310" y1="-9" y2="-9" stroke="#E8603C" stroke-width="2" stroke-dasharray="6 4" opacity="0"/><text id="pkT" x="306" y="-9" text-anchor="end" font-size="13" font-weight="700" fill="#B9421F"></text>';
+ h+='<g id="srk" transform="translate(160 '+SGY+')"><clipPath id="bc"><path d="M-9 0v-34a9 9 0 0 1 18 0v34z"/></clipPath><path d="M-9 0v-34a9 9 0 0 1 18 0v34z" fill="#F4FAFF" stroke="#4F6FD0" stroke-width="2.4"/><rect id="wtr" x="-9" y="0" width="18" height="0" fill="#6FA8F0" clip-path="url(#bc)"/><path d="M-9 -34c0-14 9-22 9-30 0 8 9 16 9 30z" fill="#E8603C"/><path d="M-9 -4l-8 10h8zM9 -4l8 10h-8z" fill="#E8603C"/><g id="spray" opacity="0"><circle cx="-4" cy="10" r="2.4" fill="#6FA8F0"/><circle cx="3" cy="14" r="2" fill="#6FA8F0"/><circle cx="0" cy="19" r="2.8" fill="#6FA8F0"/></g></g>';s.innerHTML=h;}
+function simWater(){const w=+$('#wat').value;$('#watV').textContent=w;$('#wtr').setAttribute('y',-(w/1000*34*1.5>34?34:w/1000*34*1.5));$('#wtr').setAttribute('height',Math.min(34,w/1000*34*1.5));}
+function simChart(){const c=$('#shCh');let h='<line x1="34" y1="106" x2="312" y2="106" stroke="#999"/><line x1="34" y1="6" x2="34" y2="106" stroke="#999"/>';[0,5,10,15].forEach(m=>{const y=106-m*6.4;h+='<text x="30" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#6B6874">'+m+'</text>';});[0,250,500,750,1000].forEach(w=>{const x=34+w/1000*270;h+='<text x="'+x+'" y="119" text-anchor="middle" font-size="10" fill="#6B6874">'+w+'</text>';});
+ h+='<text x="173" y="134" text-anchor="middle" font-size="10" fill="#6B6874">橫軸：水量（毫升）　直軸：高度（公尺）</text>';shots.forEach(p=>{h+='<circle cx="'+(34+p.w/1000*270)+'" cy="'+(106-p.h*6.4)+'" r="4.5" fill="#E8603C" stroke="#fff" stroke-width="1.5"/>';});c.innerHTML=h;
+ if(!shots.length)$('#shTx').textContent='還沒發射。按上面的按鈕！';else{const l=shots[shots.length-1],b=shots.reduce((a,p)=>p.h>a.h?p:a);$('#shTx').textContent='最近：'+l.w+' 毫升 → '+l.h.toFixed(1)+' 公尺'+(shots.length>=3?'｜最高：'+b.w+' 毫升':'');}}
+function simShoot(){if(flying)return;const w=+$('#wat').value,H=Math.round(hOf(w)*10)/10,rk=$('#srk');
+ const fin=()=>{flying=false;rk.setAttribute('transform','translate(160 '+SGY+')');$('#spray').setAttribute('opacity',0);shots.push({w,h:H});if(shots.length>8)shots.shift();simChart();};
+ $('#pk').setAttribute('y1',SGY-H*SP);$('#pk').setAttribute('y2',SGY-H*SP);$('#pk').setAttribute('opacity',1);$('#pkT').setAttribute('y',SGY-H*SP-6);$('#pkT').textContent='最高 '+H.toFixed(1)+' 公尺';
+ if(RM){fin();return;}flying=true;$('#spray').setAttribute('opacity',1);const t0=performance.now(),D=700+H*100;
+ const tick=t=>{const u=Math.min(1,(t-t0)/D);rk.setAttribute('transform','translate(160 '+(SGY-H*4*u*(1-u)*SP)+')');if(u<1)requestAnimationFrame(tick);else fin();};requestAnimationFrame(tick);}
+$('#wat').oninput=()=>{simWater();$('#pk').setAttribute('opacity',0);$('#pkT').textContent='';};$('#shoot').onclick=simShoot;$('#shClr').onclick=()=>{shots=[];simChart();$('#pk').setAttribute('opacity',0);$('#pkT').textContent='';};
+simBuild();simWater();simChart();
+/* ---------- 4-4/4-5 variables ---------- */
+const VD=[{nm:'水量',xl:'水量（毫升）',u:'毫升',xs:[100,200,300,400,500,600],ys:[5.1,8.4,10.3,11.2,9.3,7.0]},{nm:'打氣次數',xl:'打氣次數（下）',u:'下',xs:[10,20,30,40,50,60],ys:[4.2,7.5,10.1,12.0,13.4,14.2]},{nm:'尾翼片數',xl:'尾翼片數（片）',u:'片',xs:[0,2,3,4,6,8],ys:[6.1,8.7,10.0,10.9,10.1,9.2]}];
+const VR=[
+ {title:'水火箭實驗：水加多少，飛得最高？',guess:'水越多，飛越高。',why:'水太少，推的力氣不夠；水太多，火箭變重，空氣的位子也變少，反而飛不高。',next:'打氣的次數'},
+ {title:'水火箭實驗：打幾下，飛得最高？',guess:'打越多下，飛越高。',why:'空氣被壓得越緊，推的力氣越大。不過瓶子有極限，打氣要請大人在旁邊檢查。',next:'尾翼的片數'},
+ {title:'水火箭實驗：尾翼要幾片？',guess:'尾翼越多越好。',why:'尾翼太少，火箭會歪；太多又變重、擋風。剛剛好的片數飛得最穩、最高。',next:'水量'}];
+let VI=0;
+function setVar(i){VI=i;$$('#varChips .chip,#varChips2 .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===i));drawRes();drawWs();}
+$$('#varChips .chip,#varChips2 .chip').forEach(c=>c.onclick=()=>setVar(+c.dataset.v));
+const bestOf=d=>{let b=0;d.ys.forEach((y,i)=>{if(y>d.ys[b])b=i});return b;};
+function drawRes(){const d=VD[VI],b=bestOf(d);$('#rt').innerHTML='<tr><th>第幾次</th><th class="n">'+d.xl+'</th><th class="n">高度（公尺）</th></tr>'+d.xs.map((x,i)=>'<tr'+(i===b?' class="hl"':'')+'><td>'+(i+1)+'</td><td class="n">'+x+'</td><td class="n">'+d.ys[i].toFixed(1)+'</td></tr>').join('');
+ const L=42,R=14,T=22,B=40,W=360,H=230,mx=Math.max(...d.xs),mn=Math.min(...d.xs),X=x=>L+(x-mn)/(mx-mn)*(W-L-R-10)+5,Y=y=>H-B-y/18*(H-B-T);
+ let h='';[0,6,12,18].forEach(v=>{h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#EFE3D0"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#6B6874">'+v+'</text>';});
+ d.xs.forEach(x=>{h+='<text x="'+X(x)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" fill="#6B6874">'+x+'</text>';});
+ h+='<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="#2B2A33">'+d.xl+'</text><text x="12" y="12" font-size="12" fill="#2B2A33">高度（公尺）</text>';
+ h+='<polyline points="'+d.xs.map((x,i)=>X(x)+','+Y(d.ys[i])).join(' ')+'" fill="none" stroke="#E8603C" stroke-width="3" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" '+(RM?'':'style="animation:dr 1s ease both"')+'/>';
+ d.xs.forEach((x,i)=>{h+='<circle cx="'+X(x)+'" cy="'+Y(d.ys[i])+'" r="'+(i===b?7:4.5)+'" fill="'+(i===b?'#E8603C':'#fff')+'" stroke="#E8603C" stroke-width="2.5"/>';});
+ h+='<text x="'+Math.min(W-40,Math.max(60,X(d.xs[b])))+'" y="'+(Y(d.ys[b])-12)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#B9421F">最高 '+d.ys[b].toFixed(1)+' 公尺</text>';
+ $('#rch').innerHTML=h;$('#rBest').textContent='最高：'+d.nm+' '+d.xs[b]+' '+d.u+' → '+d.ys[b].toFixed(1)+' 公尺';}
+function drawWs(){const d=VD[VI],r=VR[VI],b=bestOf(d);$('#wsh').innerHTML='<h3>'+r.title+'</h3><b class="k">我們猜：</b>'+r.guess+'<br><b class="k">我們改變：</b>'+d.nm+'（其他都一樣）<br><b class="k">我們量：</b>用影片數格子，算出飛多高<br><b class="k">我們發現：</b>'+d.nm+' '+d.xs[b]+' '+d.u+' 飛最高，約 '+d.ys[b].toFixed(1)+' 公尺！<br><b class="k">為什麼：</b>'+r.why+'<br><b class="k">下次想試：</b>'+r.next+' <span class="tag ex" style="vertical-align:middle">範例數字</span>';}
+ENTER['4-4']=()=>drawRes();ENTER['4-5']=()=>drawWs();setVar(0);
+const sty=document.createElement('style');sty.textContent='@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}';document.head.appendChild(sty);
+/* ---------- 5-1 quiz ---------- */
+const QZ=[['問一個名詞的意思','c','一句話的事，聊天就夠了。'],['把 50 張收據整理成月支出表','a','檔案多、步驟固定，agent 一次做完。'],['幫孩子的實驗報告想 5 個有趣的標題','c','發想和討論是聊天的強項。'],['從 10 支發射影片算出每次的飛行時間','a','要逐支處理影片、算數字，交給 agent。'],['每個月把對帳單和收據對一遍，找出重複','a','重複又固定的工作，最適合 agent。'],['決定這個月要不要投資一個新案子','c','判斷在你。想法可以和聊天 AI 討論；agent 負責準備資料。']];
+let qi=0,qs=0,qa=false,qr=[];
+function drawQ(){$('#qbar').innerHTML=QZ.map((_,i)=>'<i class="'+(qr[i]===1?'ok':qr[i]===0?'no':i===qi?'cur':'')+'"></i>').join('');
+ if(qi>=QZ.length){$('#qcard').innerHTML='答對 '+qs+' / '+QZ.length+' 題'+'<br><span class="mut" style="font-weight:500;font-size:15px">'+(qs>=5?'你已經抓到重點了！':'再看一次也很好，重點是「多檔案、多步驟、會重複」。')+'</span>';$('#qfb').innerHTML='<button class="btn sm" id="qre">再玩一次</button>';$$('[data-q]').forEach(b=>b.disabled=true);$('#qre').onclick=()=>{qi=0;qs=0;qr=[];qa=false;drawQ();};return;}
+ $('#qcard').textContent=QZ[qi][0];$('#qfb').textContent='';$$('[data-q]').forEach(b=>b.disabled=false);qa=false;}
+$$('[data-q]').forEach(b=>b.onclick=()=>{if(qa||qi>=QZ.length)return;qa=true;const ok=b.dataset.q===QZ[qi][1];qr[qi]=ok?1:0;if(ok)qs++;
+ $('#qfb').innerHTML=(ok?'<span class="tag g">答對了</span> ':'<span class="tag r">差一點</span> 應該是「'+(QZ[qi][1]==='a'?'交給 agent':'聊天就好')+'」。')+QZ[qi][2]+' <button class="btn sm p" id="qn">'+(qi===QZ.length-1?'看結果':'下一題')+'</button>';
+ $$('[data-q]').forEach(x=>x.disabled=true);$('#qn').onclick=()=>{qi++;drawQ();};$('#qbar').innerHTML=QZ.map((_,i)=>'<i class="'+(qr[i]===1?'ok':qr[i]===0?'no':i===qi?'cur':'')+'"></i>').join('');});
+drawQ();
+/* ---------- 5-2 prompt helper ---------- */
+const PP=[{f:'公司財務_11月',g:'把收據照片、發票 PDF 和銀行對帳單，整理成 11 月支出表；找出疑似重複或不尋常的支出，並寫一份給會計的摘要。',o:[0,2]},{f:'水火箭實驗',g:'看資料夾裡每支發射影片，數格子算出飛行時間並估算高度；做成每次發射的表格（水量對高度），畫成圖，並寫一份小朋友看得懂的實驗報告。',o:[0,1,2]},{f:'',g:'',o:[0]}];
+function pcOut(){const f=$('#pcF').value.trim()||'（你的資料夾名稱）',g=$('#pcG').value.trim()||'（請寫下你想做的事）',o=$$('#pcO .chip.on').map(c=>c.dataset.o),r=$$('.pr:checked').map(c=>c.value);
+ $('#pcOut').textContent='請只在「'+f+'」這個資料夾裡工作。\n\n目標：'+g+'\n\n請照這個流程：先把計畫列給我看 → 再動手做 → 做完自己檢查一遍 → 最後跟我報告。\n\n'+(o.length?'成果請包含：'+o.join('、')+'。\n\n':'')+(r.length?'規則：\n'+r.map(x=>'・'+x).join('\n'):'');}
+function setPc(i){$$('#pcChips .chip').forEach((c,k)=>c.classList.toggle('on',k===i));const p=PP[i];$('#pcF').value=p.f;$('#pcG').value=p.g;$('#pcG').placeholder='例如：把這個資料夾裡的…整理成…';$('#pcF').placeholder='例如：我的報告資料夾';$$('#pcO .chip').forEach((c,k)=>c.classList.toggle('on',p.o.includes(k)));pcOut();}
+$$('#pcChips .chip').forEach(c=>c.onclick=()=>setPc(+c.dataset.p));$$('#pcO .chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');pcOut();});
+$$('#pcF,#pcG,.pr').forEach(e=>e.addEventListener('input',pcOut));$$('.pr').forEach(e=>e.addEventListener('change',pcOut));
+$('#pcCopy').onclick=()=>{const t=$('#pcOut').textContent;const ok=()=>$('#pcMsg').textContent='已複製 ✓ 貼到你的 agent 工具就能用';const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){$('#pcMsg').textContent='請長按上面的文字複製'}a.remove();};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();};
+setPc(0);
+/* ---------- 5-3 acts ---------- */
+$$('.act').forEach(a=>a.onclick=()=>{a.classList.toggle('ok');const n=$$('.act.ok').length;$('#cele').textContent=n===3?'🎉 三步都完成，你已經準備好了！':'';});
+/* ---------- init ---------- */
+const PRESET=Q.get('preset');
+function preset(){
+ if(PRESET==='race'){raceFinish();}
+ if(PRESET==='mock'){$('#permSw').checked=true;$('#permSw').onchange();mockRun();}
+ if(PRESET==='mockoff'){mockRun();}
+ if(PRESET==='rules'){$$('.rule').forEach(r=>r.classList.add('ok'));rulesUp();}
+ if(PRESET==='ask'){$('[data-ans=ok]').click();}
+ if(PRESET==='fr'){setFrame(55);}
+ if(PRESET==='sim'){[100,200,300,400,500,700].forEach(w=>{$('#wat').value=w;simWater();simShoot();});$('#wat').value=400;simWater();simShoot();}
+ if(PRESET==='var1'){setVar(1);} if(PRESET==='var2'){setVar(2);}
+ if(PRESET==='quiz'){QZ.forEach((q,i)=>{$$('[data-q]')[q[1]==='a'?1:0].click();$('#qn').click();});}
+ if(PRESET==='acts'){$$('.act').forEach(a=>a.click());}
+ if(PRESET==='door2'){setDoor(4);}
+}
+go(fromHash(),true);preset();
+/* ---------- self test ---------- */
+if(TEST){window.__run=function(){const SCR=[];const R=[],ok=(c,m)=>{R.push((c?'ok ':'FAIL ')+m);};
+ try{
+ meta.forEach((m,i)=>{go(i);ok(m.el.classList.contains('on')&&getComputedStyle(m.el).display!=='none','step '+m.sec+'-'+m.n+' visible');const mn=$('main');if(mn.scrollHeight>mn.clientHeight+2)SCR.push(m.sec+'-'+m.n+'+'+(mn.scrollHeight-mn.clientHeight));ok(mn.scrollWidth<=mn.clientWidth+1,'no x-overflow '+m.sec+'-'+m.n+' ('+mn.scrollWidth+'/'+mn.clientWidth+')');});
+ go(0);$('#next').click();ok(cur===1,'next btn');$('#prev').click();ok(cur===0,'prev btn');document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));ok(cur===1,'key →');document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}));ok(cur===0,'key ←');
+ $$('.tab')[4].click();ok(meta[cur].sec===4,'tab click');
+ go(meta.findIndex(m=>m.sec===0&&m.n===2));$('.gl').click();ok(pop.style.display==='block','glossary opens');hidePop();
+ go(meta.findIndex(m=>m.sec===1&&m.n===3));$('#rcGo').click();ok($('#rcN').textContent==='25'&&$('#raN').textContent==='3','race 25 vs 3');
+ go(meta.findIndex(m=>m.sec===1&&m.n===4));$$('.lp')[2].click();ok($$('.lp')[2].classList.contains('on'),'loop click');
+ go(meta.findIndex(m=>m.sec===2&&m.n===1));$$('.door')[3].click();ok($$('.door')[3].classList.contains('on'),'door');
+ go(meta.findIndex(m=>m.sec===2&&m.n===2));$('#runBtn').click();ok($('#log').textContent.includes('卡住'),'perm off blocks');$('#permSw').click();$('#runBtn').click();ok($$('#fl li.new').length===3&&$$('#fl li.flag').length===1,'perm on: files new/flag');$('#runReset').click();ok($$('#fl li').length===6,'reset');
+ go(meta.findIndex(m=>m.sec===2&&m.n===3));$$('.rule').forEach(r=>r.click());ok($('#shield').classList.contains('on'),'rules shield');
+ go(meta.findIndex(m=>m.sec===2&&m.n===4));$('[data-ans=ok]').click();ok($('#askR').textContent.includes('待刪除'),'ask ok');$$('#askChips .chip')[1].click();$('[data-ans=no]').click();ok($('#askR').textContent.includes('不寄'),'ask mail');
+ go(meta.findIndex(m=>m.sec===3&&m.n===2));$('#rcn').value=60;$('#rcn').dispatchEvent(new Event('input'));ok($('#cN').textContent==='121','slider chat count');
+ go(meta.findIndex(m=>m.sec===3&&m.n===3));$$('#tx tr.fl')[1].click();ok($('#txNote').textContent.includes('金額偏高'),'table flag');
+ go(meta.findIndex(m=>m.sec===3&&m.n===4));$$('#memoChips .chip')[1].click();ok($('#memo').textContent.includes('22,290'),'memo detailed');
+ go(meta.findIndex(m=>m.sec===4&&m.n===2));$('#frm').value=55;$('#frm').dispatchEvent(new Event('input'));ok($('#fSt').textContent==='飛行中','frame mid-flight');$('#fdn').click();ok($('#fSt').textContent==='飛行中'||$('#fSt').textContent==='地面','frame land');setFrame(110);ok($('#fSt').textContent==='已落地','landed');
+ go(meta.findIndex(m=>m.sec===4&&m.n===3));$('#wat').value=400;$('#wat').dispatchEvent(new Event('input'));$('#shoot').click();$('#wat').value=100;$('#shoot').click();ok(shots.length>=2&&$$('#shCh circle').length>=2,'sim shots');$('#shClr').click();ok(shots.length===0,'sim clear');
+ go(meta.findIndex(m=>m.sec===4&&m.n===4));$$('#varChips .chip')[2].click();ok($('#rBest').textContent.includes('尾翼'),'variable chip');ok($$('#rt tr').length===7,'table rows');
+ go(meta.findIndex(m=>m.sec===4&&m.n===5));ok($('#wsh').textContent.includes('尾翼'),'report follows variable');
+ go(meta.findIndex(m=>m.sec===5&&m.n===1));for(let k=0;k<6;k++){$$('[data-q]')[1].click();$('#qn').click();}ok($('#qcard').textContent.includes('答對'),'quiz finishes');
+ go(meta.findIndex(m=>m.sec===5&&m.n===2));$$('#pcChips .chip')[1].click();ok($('#pcOut').textContent.includes('水火箭實驗'),'prompt scenario');$('#pcF').value='測試資料夾';$('#pcF').dispatchEvent(new Event('input'));ok($('#pcOut').textContent.includes('測試資料夾'),'prompt field');$('.pr').click();$('#pcCopy').click();
+ go(meta.findIndex(m=>m.sec===5&&m.n===3));$$('.act').forEach(a=>a.click());ok($('#cele').textContent.length>0,'acts done');
+ const ids=$$('[id]').map(e=>e.id);ok(new Set(ids).size===ids.length,'unique ids');ok(errs.length===0,'no js errors '+errs.join('|'));
+ }catch(e){R.push('FAIL exception '+e.message+' '+(e.stack||'').split('\n')[1]);}
+ const bad=R.filter(x=>x.startsWith('FAIL'));document.title=(bad.length?'TEST FAIL ':'TEST OK ')+R.length+' '+bad.join(' ; ')+' SCROLL['+SCR.join(',')+']';window.__res=R;};
+ setTimeout(window.__run,200);}
+})();
+</script></body></html>
